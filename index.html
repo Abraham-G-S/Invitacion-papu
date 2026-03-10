@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cumpleaños Insano</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top left, #2a2a2a 0%, #111 35%, #000 100%);
+      color: white;
+      text-align: center;
+      overflow-x: hidden;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.08;
+      background-image: radial-gradient(#fff 0.7px, transparent 0.7px);
+      background-size: 12px 12px;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 720px);
+      margin: 0 auto;
+      padding: 18px 14px 40px;
+    }
+
+    .tag {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 14px;
+      border: 2px dashed #fff;
+      border-radius: 999px;
+      background: #ff00a6;
+      font-weight: 900;
+      font-size: 0.95rem;
+      transform: rotate(-2deg);
+      box-shadow: 0 0 20px rgba(255, 0, 166, 0.35);
+    }
+
+    h1 {
+      margin: 16px 0 10px;
+      font-size: clamp(2rem, 8vw, 4rem);
+      line-height: 0.95;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-shadow: 3px 3px 0 #ff00a6, -3px -3px 0 #00d9ff;
+    }
+
+    .sub {
+      margin: 0 auto 18px;
+      width: min(100%, 620px);
+      font-size: 1.08rem;
+      line-height: 1.45;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 14px 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-img {
+      width: 100%;
+      border-radius: 22px;
+      margin: 10px 0 18px;
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .date-big {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .countdown {
+      margin-top: 10px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #ffe600;
+      text-shadow: 0 0 10px rgba(255, 230, 0, 0.35);
+      word-wrap: break-word;
+    }
+
+    .section-title {
+      margin: 28px 0 10px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 #ff00a6;
+    }
+
+    .cta-text {
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .btn {
+      width: min(100%, 330px);
+      display: inline-block;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      padding: 15px 18px;
+      border-radius: 16px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: white;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      position: relative;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #00c853, #00e676);
+      box-shadow: 0 10px 25px rgba(0, 200, 83, 0.25);
+    }
+
+    .btn-no {
+      background: linear-gradient(135deg, #ff1744, #ff5252);
+      box-shadow: 0 10px 25px rgba(255, 23, 68, 0.25);
+    }
+
+    .btn-map {
+      background: linear-gradient(135deg, #7c4dff, #00b0ff);
+      box-shadow: 0 10px 25px rgba(0, 176, 255, 0.22);
+      margin-top: 12px;
+    }
+
+    .gorila-wrap {
+      display: none;
+      margin-top: 16px;
+      animation: pop 0.25s ease;
+    }
+
+    .gorila-wrap img {
+      width: min(100%, 280px);
+      border-radius: 18px;
+      border: 3px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .gorila-text {
+      margin-top: 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffb3c1;
+    }
+
+    .map-wrap {
+      margin-top: 14px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    iframe {
+      width: 100%;
+      height: 320px;
+      border: 0;
+      display: block;
+    }
+
+    .footer {
+      margin-top: 28px;
+      font-size: 1rem;
+      opacity: 0.9;
+      font-weight: 700;
+    }
+
+    .blink {
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    @keyframes pop {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    canvas#confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    @media (min-width: 700px) {
+      .info-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      iframe {
+        height: 380px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <div class="tag">TRIPLE CUMPLEAÑOS, TRIPLE PRETEXTO PARA TOMAR</div>
+
+    <h1>Cumpleaños<br>Insano</h1>
+
+    <p class="sub">
+      Te invitamos a celebrar nuestro cumpleaños con un bellakeo 😈,
+      si no llevas pisto no pasassss.
+    </p>
+
+    <img src="foto.png" alt="Invitación del cumpleaños" class="hero-img" />
+
+    <div class="info-grid">
+      <div class="card">
+        <h2>Fecha y hora</h2>
+        <div class="date-big">21 de marzo de 2026</div>
+        <div class="date-big">18:00 hrs</div>
+      </div>
+
+      <div class="card">
+        <h2>Cuenta regresiva</h2>
+        <div id="countdown" class="countdown">Cargando...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title blink">Confirmación obligatoria</div>
+      <div class="cta-text">Vas a ir, o eres qlo?</div>
+
+      <div class="buttons">
+        <a
+          class="btn btn-yes"
+          href="https://wa.me/523326766782?text=Hola%2C%20confirmo%20mi%20asistencia%20al%20bellakeo%20insano%20%F0%9F%98%88%F0%9F%98%88"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Sí
+        </a>
+
+        <button id="btnNo" class="btn btn-no" onclick="intentarNo()">
+          No
+        </button>
+      </div>
+
+      <div id="gorilaWrap" class="gorila-wrap">
+        <img src="no.png" alt="Respuesta para los que no van" />
+        <div class="gorila-text">No te vuelvo a hablar mas en la vida</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Ubicación</div>
+
+      <a
+        class="btn btn-map"
+        href="https://maps.app.goo.gl/41pS4FN8yNL8zMwb7?g_st=iw"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Abrir en Google Maps
+      </a>
+
+      <div class="map-wrap">
+        <iframe
+          src="https://www.google.com/maps?q=20.6736,-103.344&z=13&output=embed"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+
+    <div class="footer">
+      Lleva pisto, llega temprano y ponte insano.
+    </div>
+  </div>
+
+  <audio id="faahSound">
+    <source src="faah.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    // CONTADOR
+    const countDownDate = new Date("Mar 21, 2026 18:00:00").getTime();
+    const countdownEl = document.getElementById("countdown");
+
+    const timer = setInterval(() => {
+      const now = new Date().getTime();
+      const distance = countDownDate - now;
+
+      if (distance <= 0) {
+        countdownEl.innerHTML = "YA EMPEZÓ EL DESMADRE";
+        clearInterval(timer);
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      countdownEl.innerHTML = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+    }, 1000);
+
+    // BOTÓN NO: se mueve una vez, a la segunda ya deja mostrar imagen + sonido
+    let intentoNo = 0;
+
+    function intentarNo() {
+      intentoNo++;
+      const boton = document.getElementById("btnNo");
+
+      if (intentoNo === 1) {
+        const x = Math.random() * 200 - 100;
+        const y = Math.random() * 100 - 50;
+        boton.style.transform = `translate(${x}px, ${y}px)`;
+        boton.textContent = "¿Seguro?";
+      } else {
+        mostrarNo();
+      }
+    }
+
+    function mostrarNo() {
+      const wrap = document.getElementById("gorilaWrap");
+      wrap.style.display = "block";
+
+      const sonido = document.getElementById("faahSound");
+      sonido.currentTime = 0;
+      sonido.play().catch(() => {});
+
+      if (navigator.vibrate) {
+        navigator.vibrate([180, 80, 180, 80, 280]);
+      }
+
+      wrap.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // VIBRACIÓN AL CARGAR
+    window.addEventListener("load", () => {
+      if (navigator.vibrate) {
+        navigator.vibrate([120, 60, 120]);
+      }
+      lanzarConfeti();
+    });
+
+    // CONFETI
+    function lanzarConfeti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+
+      let W = canvas.width = window.innerWidth;
+      let H = canvas.height = window.innerHeight;
+
+      const pieces = [];
+      const numberOfPieces = 180;
+      const colors = [
+        "#ff0a54",
+        "#ff477e",
+        "#ff85a1",
+        "#fbb1bd",
+        "#ffe45e",
+        "#00f5d4",
+        "#00bbf9",
+        "#9b5de5"
+      ];
+
+      for (let i = 0; i < numberOfPieces; i++) {
+        pieces.push({
+          x: Math.random() * W,
+          y: Math.random() * H - H,
+          w: 6 + Math.random() * 8,
+          h: 10 + Math.random() * 14,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speed: 2 + Math.random() * 4,
+          angle: Math.random() * Math.PI * 2,
+          tilt: Math.random() * 10 - 5,
+          rotate: Math.random() * 0.2
+        });
+      }
+
+      let start = Date.now();
+      const duration = 4000;
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        pieces.forEach(p => {
+          p.y += p.speed;
+          p.x += Math.sin(p.angle) * 1.2;
+          p.angle += p.rotate;
+          p.tilt = Math.sin(p.angle) * 6;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.tilt, 0, p.w, p.h);
+          ctx.restore();
+
+          if (p.y > H + 20) {
+            p.y = -20;
+            p.x = Math.random() * W;
+          }
+        });
+
+        if (Date.now() - start < duration) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, W, H);
+        }
+      }
+
+      draw();
+
+      window.addEventListener("resize", () => {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      });
+    }
+  </script>
+</body>
+</html>
